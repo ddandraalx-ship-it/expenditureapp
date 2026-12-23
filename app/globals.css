@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root { --bg: #f3f4ef; --surface: #ffffff; --fg: #202820; --muted: #687267; --line: #d9ded6; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #191e1a; --surface: #222923; --fg: #eef2eb; --muted: #aab4a8; --line: #3a443c; color-scheme: dark; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--fg);
+  background: var(--bg);
+}
+.field { width: 100%; min-height: 2.75rem; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); padding: .65rem .8rem; border-radius: .75rem; font-size: 1rem; }
+.btn { min-height: 2.75rem; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); padding: .65rem 1rem; border-radius: .75rem; cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
+.btn:hover { opacity: .88; }
+.btn:active { transform: scale(.98); }
+.surface { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: 0 8px 24px rgb(35 45 35 / 5%); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.route-transition { animation: route-enter 240ms ease-out both; }
+.wallet-opening-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  animation: wallet-overlay-reveal 1.9s ease-in-out both;
+}
+.wallet-opening-scene { position: relative; width: 200px; height: 150px; perspective: 700px; }
+.wallet-opening-wallet { position: absolute; inset: 0; animation: wallet-popup-open 1.9s cubic-bezier(.2,.7,.25,1) both; }
+.wallet-opening-content > p { animation: wallet-caption 1.9s ease-in-out both; }
+.wallet-opening-body {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  width: 170px;
+  height: 90px;
+  border: 3px solid #6f4327;
+  border-radius: 20px;
+  background: #a66d3f;
+  box-shadow: 0 12px 24px rgb(70 45 25 / 15%);
+}
+.wallet-opening-cash {
+  position: absolute;
+  z-index: 1;
+  bottom: 70px;
+  left: 55px;
+  width: 90px;
+  height: 45px;
+  border: 2px solid #75815b;
+  border-radius: 5px;
+  background: #e6dc94;
+  animation: wallet-cash-rise 700ms 600ms ease-out both;
+}
+.wallet-opening-flap {
+  position: absolute;
+  z-index: 2;
+  bottom: 54px;
+  left: 15px;
+  width: 170px;
+  height: 56px;
+  transform-origin: bottom center;
+  border: 3px solid #6f4327;
+  border-radius: 17px 17px 10px 10px;
+  background: #c08a54;
+  animation: wallet-flap-open 700ms 600ms ease-out both;
+}
+.wallet-opening-clasp {
+  position: absolute;
+  z-index: 3;
+  bottom: 38px;
+  left: 84px;
+  width: 32px;
+  height: 14px;
+  border: 2px solid #6f4327;
+  border-radius: 999px;
+  background: #d7ad72;
+}
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wallet-flap-open {
+  from { transform: rotateX(0deg); }
+  to { transform: rotateX(-72deg) translateY(-8px); }
+}
+@keyframes wallet-popup-open {
+  0% { opacity: 0; transform: translateY(64px) scale(.5) rotate(-7deg); }
+  15% { opacity: 1; transform: translateY(0) scale(.92) rotate(-2deg); }
+  28% { opacity: 1; transform: scale(.9) rotate(2deg); }
+  40% { opacity: 1; transform: scale(1.02) rotate(-2deg); }
+  52% { opacity: 1; transform: scale(.98) rotate(1deg); }
+  66% { opacity: 1; transform: scale(1.08) rotate(0); }
+  76% { opacity: 1; transform: scale(1.14) rotate(0); }
+  82% { opacity: .6; transform: scale(1.14) rotate(0); }
+  100% { opacity: 0; transform: scale(1.16) rotate(0); }
+}
+@keyframes wallet-cash-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wallet-overlay-reveal {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes wallet-caption {
+  0%, 45% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-transition,
+  .wallet-opening-overlay,
+  .wallet-opening-wallet,
+  .wallet-opening-content > p,
+  .wallet-opening-flap,
+  .wallet-opening-cash { animation-duration: 1ms !important; }
+}

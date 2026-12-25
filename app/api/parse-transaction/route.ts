@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { CATEGORIES, Parsed, regexParse } from "@/lib/parse";
+import { CATEGORIES, Parsed, regexParse, regexParseTransfer } from "@/lib/parse";
 
 async function geminiParse(text: string, wallets: { id: string; name: string }[]): Promise<Parsed> {
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -42,6 +42,9 @@ export async function POST(req: Request) {
         && "id" in wallet && typeof wallet.id === "string" && wallet.id.length <= 128
         && "name" in wallet && typeof wallet.name === "string" && wallet.name.length <= 40)
     : [];
+
+  const transfer = regexParseTransfer(text, wallets);
+  if (transfer) return NextResponse.json({ ...transfer, rawInput: text, source: "regex" });
 
   let parsed: Parsed | null = null;
   let source = "gemini";

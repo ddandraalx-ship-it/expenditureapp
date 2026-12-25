@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-:root { --bg: #f3f4ef; --surface: #ffffff; --fg: #202820; --muted: #687267; --line: #d9ded6; color-scheme: light; }
-:root[data-theme="dark"] { --bg: #191e1a; --surface: #222923; --fg: #eef2eb; --muted: #aab4a8; --line: #3a443c; color-scheme: dark; }
+:root { --bg: #edf3f1; --surface: #ffffff; --fg: #202a2b; --muted: #58696a; --line: #aebfba; --ambient-a: #a9d8d4; --ambient-b: #b9c8e6; --ambient-c: #dfc7b4; --grain-opacity: .28; --grain-blend: multiply; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #07131b; --surface: #13242d; --fg: #edf4f1; --muted: #a6b8b8; --line: #52666d; --ambient-a: #0b8794; --ambient-b: #39477e; --ambient-c: #1b786e; --grain-opacity: .8; --grain-blend: screen; color-scheme: dark; }
 
 @theme inline {
   --color-bg: var(--bg);
@@ -11,15 +11,38 @@
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   color: var(--fg);
-  background: var(--bg);
+  background-color: var(--bg);
+}
+body::before,
+body::after { position: fixed; inset: 0; z-index: -1; pointer-events: none; content: ""; }
+body::before {
+  inset: -28%;
+  background-image:
+    radial-gradient(ellipse at 15% 24%, color-mix(in srgb, var(--ambient-a) 88%, transparent), transparent 48%),
+    radial-gradient(ellipse at 82% 19%, color-mix(in srgb, var(--ambient-b) 84%, transparent), transparent 45%),
+    radial-gradient(ellipse at 57% 84%, color-mix(in srgb, var(--ambient-c) 78%, transparent), transparent 46%),
+    linear-gradient(128deg, var(--bg), color-mix(in srgb, var(--bg) 68%, var(--ambient-a)) 52%, var(--bg));
+  filter: blur(48px);
+  animation: ambient-flow 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+body::after {
+  inset: -10%;
+  background: url("/grain.svg") repeat;
+  background-size: 180px 180px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  animation: grain-flow 10s ease-in-out infinite alternate;
 }
 .field { width: 100%; min-height: 2.75rem; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); padding: .65rem .8rem; border-radius: .75rem; font-size: 1rem; }
 .btn { min-height: 2.75rem; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); padding: .65rem 1rem; border-radius: .75rem; cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
 .btn:hover { opacity: .88; }
 .btn:active { transform: scale(.98); }
-.surface { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: 0 8px 24px rgb(35 45 35 / 5%); }
+.surface { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: 0 10px 30px rgb(10 30 30 / 9%), 0 1px 3px rgb(10 30 30 / 8%); }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .route-transition { animation: route-enter 240ms ease-out both; }
@@ -86,6 +109,14 @@ body {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes ambient-flow {
+  from { transform: translate3d(-7%, -3%, 0) scale(1.04) rotate(-2deg); }
+  to { transform: translate3d(7%, 3%, 0) scale(1.18) rotate(2deg); }
+}
+@keyframes grain-flow {
+  from { transform: translate3d(-2%, -1%, 0) scale(1.05); }
+  to { transform: translate3d(2%, 1%, 0) scale(1.05) rotate(1deg); }
+}
 @keyframes wallet-flap-open {
   from { transform: rotateX(0deg); }
   to { transform: rotateX(-72deg) translateY(-8px); }
@@ -114,6 +145,8 @@ body {
   75%, 100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after { animation: none; }
   .route-transition,
   .wallet-opening-overlay,
   .wallet-opening-wallet,

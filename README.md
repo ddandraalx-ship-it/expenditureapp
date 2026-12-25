@@ -2,6 +2,8 @@
 
 Wallet (`/`), chat transaksi (`/chat`), dashboard budget (`/dashboard`).
 
+Di chat, transaksi antar-wallet dapat dicatat dengan kalimat seperti `tf uang dari blu ke spay 50rb, biaya admin 1rb`. Periksa lalu konfirmasi ringkasannya: saldo Blu berkurang Rp51.000 dan ShopeePay bertambah Rp50.000. Transfer hanya memperbarui catatan saldo di aplikasi, bukan mengirim uang sungguhan, dan tidak dihitung sebagai pengeluaran budget.
+
 ## 1. Siapkan lokal (Node 20+)
     npm install
     Copy-Item .env.example .env

@@ -9,12 +9,14 @@ import Chat from "./Chat";
 
 export const dynamic = "force-dynamic";
 
-type Wallet = { id: string; name: string };
+type Wallet = { id: string; name: string; balance: number };
 type Transaction = {
   id: string;
   walletId: string;
-  type: "income" | "expense";
+  type: "income" | "expense" | "transfer_out" | "transfer_in";
   amount: number;
+  fee?: number;
+  counterpartyWalletId?: string;
   category: string;
   contextTag: string;
   rawInput: string;
@@ -40,7 +42,11 @@ function ChatContent() {
     const stopWallets = onSnapshot(
       query(collection(db, "users", user.uid, "wallets"), orderBy("createdAt", "asc")),
       (snapshot) => {
-        setWallets(snapshot.docs.map((item) => ({ id: item.id, name: String(item.get("name") ?? "") })));
+        setWallets(snapshot.docs.map((item) => ({
+          id: item.id,
+          name: String(item.get("name") ?? ""),
+          balance: Number(item.get("balance") ?? 0),
+        })));
         walletsLoaded = true;
         finishLoading();
         setError("");
@@ -77,13 +83,16 @@ function ChatContent() {
           <li key={transaction.id} className="surface p-4">
             <div className="flex justify-between gap-3">
               <p className="min-w-0 break-words">{transaction.rawInput}</p>
-              <p className="shrink-0 font-semibold tabular-nums">{transaction.type === "income" ? "+" : "−"}Rp{Number(transaction.amount).toLocaleString("id-ID")}</p>
+              <p className="shrink-0 font-semibold tabular-nums">{transaction.type === "income" || transaction.type === "transfer_in" ? "+" : "−"}Rp{Number(transaction.amount).toLocaleString("id-ID")}</p>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <span className="border border-line px-2 py-1">{transaction.type === "income" ? "Pemasukan" : transaction.category}</span>
+              <span className="border border-line px-2 py-1">{transaction.type === "income" ? "Pemasukan" : transaction.type === "transfer_out" ? "Transfer keluar" : transaction.type === "transfer_in" ? "Transfer masuk" : transaction.category}</span>
               {transaction.type === "expense" && <span className="border border-line px-2 py-1">{transaction.contextTag}</span>}
               <span className="text-muted">{wallets.find((wallet) => wallet.id === transaction.walletId)?.name ?? "Wallet"}, {new Date(transaction.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}</span>
             </div>
+            {transaction.type === "transfer_out" && (transaction.fee ?? 0) > 0 && (
+              <p className="mt-2 text-xs text-muted">Biaya admin Rp{Number(transaction.fee).toLocaleString("id-ID")}; total saldo berkurang Rp{(Number(transaction.amount) + Number(transaction.fee)).toLocaleString("id-ID")}.</p>
+            )}
           </li>
         ))}
       </ul>
